@@ -14,7 +14,8 @@ from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
 from .encoder import ImageEncoder
-from .index import ImageIndex
+from .histogram import HistogramEncoder
+from .index import ImageIndex, image_id
 
 ROOT = Path(__file__).resolve().parents[2]
 IMAGE_ROOT = Path(os.environ.get("ASUNA_IMAGE_ROOT", ROOT / "data" / "raw_images")).resolve()
@@ -22,7 +23,19 @@ EMBEDDINGS_ROOT = Path(os.environ.get("ASUNA_EMBEDDINGS_ROOT", ROOT / "data" / "
 DEVICE = os.environ.get("ASUNA_DEVICE", "auto")
 PUBLIC_BASE_URL = os.environ.get("ASUNA_PUBLIC_BASE_URL", "").strip().rstrip("/")
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
-Model = Literal["pe-core", "dinov2"]
+# Only database images are searchable: the assignment ranks the 50 images in
+# raw_images/db/, never the 10 query images. Set ASUNA_INDEX_SCOPE="" to search all.
+INDEX_SCOPE = os.environ.get("ASUNA_INDEX_SCOPE", "db/")
+# A result this similar to the upload is the query image itself (renamed or
+# re-saved), so it is dropped like an exact file-name match.
+DUPLICATE_THRESHOLD = float(os.environ.get("ASUNA_DUPLICATE_THRESHOLD", "0.999"))
+Model = Literal["pe-core", "dinov2", "hsv-hist"]
+# model name -> (embedding file, similarity)
+MODELS = {
+    "pe-core": ("pe-core.npz", "cosine"),
+    "dinov2": ("dinov2.npz", "cosine"),
+    "hsv-hist": ("hsv_hist.npz", "intersection"),
+}
 
 app = FastAPI(title="ASUNA Image Retrieval")
 app.add_middleware(
@@ -48,28 +61,33 @@ class SearchResult(BaseModel):
 class SearchResponse(BaseModel):
     model: Model
     results: list[SearchResult]
+    # Database images removed because they are the query image itself.
+    excluded: list[str] = []
 
 
 # Serialize model initialization and inference: GPU memory and OpenCLIP models
 # are shared by all requests in this process.
 _lock = Lock()
-_encoders: dict[str, ImageEncoder] = {}
+_encoders: dict[str, ImageEncoder | HistogramEncoder] = {}
 _indexes: dict[str, ImageIndex] = {}
 
 
 def _get_index(model: Model) -> ImageIndex:
     if model not in _indexes:
-        path = EMBEDDINGS_ROOT / f"{model}.npz"
+        filename, metric = MODELS[model]
+        path = EMBEDDINGS_ROOT / filename
         if not path.is_file():
             raise HTTPException(status_code=503, detail=f"Embeddings not found for {model}: {path}")
         try:
-            _indexes[model] = ImageIndex(path)
+            _indexes[model] = ImageIndex(path, scope=INDEX_SCOPE, metric=metric)
         except (OSError, ValueError) as exc:
             raise HTTPException(status_code=503, detail=f"Cannot load {model} embeddings: {exc}") from exc
     return _indexes[model]
 
 
-def _get_encoder(model: Model) -> ImageEncoder:
+def _get_encoder(model: Model):
+    if model == "hsv-hist":
+        return _encoders.setdefault(model, HistogramEncoder())
     if model not in _encoders:
         try:
             _encoders[model] = ImageEncoder(model, device=DEVICE)
@@ -78,12 +96,12 @@ def _get_encoder(model: Model) -> ImageEncoder:
     return _encoders[model]
 
 
-def _response(model: Model, index: ImageIndex, vector, top_k: int) -> SearchResponse:
+def _response(model: Model, index: ImageIndex, vector, top_k: int, exclude_ids=(), duplicate_threshold=1.01) -> SearchResponse:
     try:
-        matches = index.search(vector, top_k)
+        matches, excluded = index.search_excluding(vector, top_k, exclude_ids, duplicate_threshold)
     except (ValueError, RuntimeError, OSError) as exc:
         raise HTTPException(status_code=503, detail=f"Search unavailable: {exc}") from exc
-    return SearchResponse(model=model, results=[
+    return SearchResponse(model=model, excluded=excluded, results=[
         SearchResult(path=match["path"], score=match["score"], image_url=f"{PUBLIC_BASE_URL}/images/{quote(match['path'], safe='/')}")
         for match in matches
     ])
@@ -91,7 +109,8 @@ def _response(model: Model, index: ImageIndex, vector, top_k: int) -> SearchResp
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "available_indexes": [model for model in ("pe-core", "dinov2") if (EMBEDDINGS_ROOT / f"{model}.npz").is_file()]}
+    return {"status": "ok", "index_scope": INDEX_SCOPE,
+            "available_indexes": [model for model, (filename, _) in MODELS.items() if (EMBEDDINGS_ROOT / filename).is_file()]}
 
 
 @app.post("/search/text", response_model=SearchResponse)
@@ -118,7 +137,10 @@ def search_image(file: UploadFile = File(...), model: Model = Form("pe-core"), t
     with _lock:
         index = _get_index(model)
         vector = _get_encoder(model).encode_image(image)
-        return _response(model, index, vector, top_k)
+        # Drop the query image itself if it is in the database (same file name,
+        # e.g. uploading P07_01.jpg, or a near-identical copy).
+        exclude = {image_id(file.filename)} if file.filename else set()
+        return _response(model, index, vector, top_k, exclude, DUPLICATE_THRESHOLD)
 
 
 @app.get("/images/{image_path:path}")

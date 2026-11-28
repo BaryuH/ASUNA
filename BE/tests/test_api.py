@@ -25,6 +25,8 @@ def test_text_and_image_search(tmp_path, monkeypatch):
     np.savez(embeddings / "pe-core.npz", embeddings=np.eye(2, dtype=np.float32), paths=np.array(["one.png", "two.png"]))
     monkeypatch.setattr(main, "IMAGE_ROOT", images)
     monkeypatch.setattr(main, "EMBEDDINGS_ROOT", embeddings)
+    monkeypatch.setattr(main, "INDEX_SCOPE", "")
+    monkeypatch.setattr(main, "DUPLICATE_THRESHOLD", 1.01)
     monkeypatch.setattr(main, "_indexes", {})
     monkeypatch.setattr(main, "_encoders", {"pe-core": Encoder()})
     client = TestClient(main.app)
@@ -53,3 +55,33 @@ def test_missing_embeddings_returns_unavailable(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "_indexes", {})
     response = TestClient(main.app).post("/search/text", json={"query": "pose"})
     assert response.status_code == 503
+
+
+def test_image_search_uses_database_only_and_excludes_query(tmp_path, monkeypatch):
+    embeddings = tmp_path / "embeddings"
+    embeddings.mkdir()
+    np.savez(embeddings / "pe-core.npz", embeddings=np.array([[0, 1], [0, 1], [0.2, 1], [1, 0]], dtype=np.float32),
+             paths=np.array(["query/Q07.jpg", "db/P07_01.jpg", "db/P07_02.jpg", "db/P08_03.jpg"]))
+    hist = np.zeros((2, 512), dtype=np.float32)
+    hist[0, 0], hist[0, 1], hist[1, 511] = 0.6, 0.4, 1
+    np.savez(embeddings / "hsv_hist.npz", embeddings=hist, paths=np.array(["db/black.jpg", "db/white.jpg"]))
+    monkeypatch.setattr(main, "EMBEDDINGS_ROOT", embeddings)
+    monkeypatch.setattr(main, "INDEX_SCOPE", "db/")
+    monkeypatch.setattr(main, "_indexes", {})
+    monkeypatch.setattr(main, "_encoders", {"pe-core": Encoder()})
+    client = TestClient(main.app)
+
+    file = BytesIO()
+    Image.new("RGB", (2, 2)).save(file, format="PNG")
+    body = client.post("/search/image", files={"file": ("P07_01.png", file.getvalue(), "image/png")},
+                       data={"top_k": "5"}).json()
+    paths = [r["path"] for r in body["results"]]
+    assert "query/Q07.jpg" not in paths
+    assert paths == ["db/P07_02.jpg", "db/P08_03.jpg"]
+    assert body["excluded"] == ["db/P07_01.jpg"]
+
+    hist_body = client.post("/search/image", files={"file": ("photo.png", file.getvalue(), "image/png")},
+                            data={"model": "hsv-hist", "top_k": "1"}).json()
+    assert hist_body["results"][0]["path"] == "db/black.jpg"
+    assert abs(hist_body["results"][0]["score"] - 0.6) < 1e-6
+    assert "hsv-hist" in client.get("/health").json()["available_indexes"]

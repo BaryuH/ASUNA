@@ -84,3 +84,36 @@ def test_normalization_handles_extreme_finite_values(tmp_path):
     results = index.search(np.array([1e308, 1e308]), 2)
     assert [r["path"] for r in results] == ["large", "small"]
     assert [r["score"] for r in results] == pytest.approx([1, 2 ** -0.5])
+
+
+def test_scope_keeps_only_database_images(tmp_path):
+    path = tmp_path / "index.npz"
+    np.savez(path, embeddings=np.eye(3, dtype=np.float32),
+             paths=np.array(["db/P07_01.jpg", "query/Q07.jpg", "db/P08_03.jpg"]))
+    index = ImageIndex(path, scope="db/")
+    assert len(index) == 2
+    assert [r["path"] for r in index.search(np.array([0, 1, 0]), 5)] == ["db/P07_01.jpg", "db/P08_03.jpg"]
+    with pytest.raises(ValueError):
+        ImageIndex(path, scope="missing/")
+
+
+def test_search_excluding_drops_query_by_name_and_duplicate(tmp_path):
+    path = tmp_path / "index.npz"
+    np.savez(path, embeddings=np.array([[1, 0], [0.9, 0.1], [0, 1]], dtype=np.float32),
+             paths=np.array(["db/P07_01.jpg", "db/P07_02.jpg", "db/P08_03.jpg"]))
+    index = ImageIndex(path)
+    results, excluded = index.search_excluding(np.array([1, 0]), 2, exclude_ids={"P07_01"})
+    assert [r["path"] for r in results] == ["db/P07_02.jpg", "db/P08_03.jpg"]
+    assert excluded == ["db/P07_01.jpg"]
+    results, excluded = index.search_excluding(np.array([1, 0]), 1, duplicate_threshold=0.999)
+    assert excluded == ["db/P07_01.jpg"] and results[0]["path"] == "db/P07_02.jpg"
+
+
+def test_histogram_intersection(tmp_path):
+    path = tmp_path / "hist.npz"
+    np.savez(path, embeddings=np.array([[0.5, 0.5, 0], [0, 0, 1], [1, 0, 0]], dtype=np.float32),
+             paths=np.array(["db/a.jpg", "db/b.jpg", "db/c.jpg"]))
+    index = ImageIndex(path, metric="intersection")
+    results = index.search(np.array([2, 0, 0]), 3)
+    assert [r["path"] for r in results] == ["db/c.jpg", "db/a.jpg", "db/b.jpg"]
+    assert [r["score"] for r in results] == pytest.approx([1, 0.5, 0])
