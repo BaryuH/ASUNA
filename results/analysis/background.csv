@@ -1,0 +1,10 @@
+﻿Phương pháp,Phiên bản,Hit@5,Precision@5,MRR,1-NN đúng tư thế,Silhouette,"Top-1 cùng kênh, sai tư thế",Đúng tư thế (ma trận)
+Histogram HSV,goc,4,0.1,0.175,0.033,-0.087,0.4,0.05
+Histogram HSV,cat_nguoi,4,0.14,0.265,0.1,-0.102,0.35,0.117
+Histogram HSV,chi_nguoi,6,0.12,0.329,0.05,-0.119,0.35,0.083
+DINOv2 Giant,goc,7,0.24,0.465,0.233,-0.176,0.333,0.187
+DINOv2 Giant,cat_nguoi,9,0.32,0.555,0.267,-0.14,0.3,0.23
+DINOv2 Giant,chi_nguoi,10,0.34,0.678,0.45,-0.012,0.167,0.367
+PE-Core bigG,goc,10,0.4,0.633,0.333,0.029,0.4,0.337
+PE-Core bigG,cat_nguoi,10,0.44,0.645,0.417,0.06,0.333,0.4
+PE-Core bigG,chi_nguoi,10,0.48,0.783,0.567,0.096,0.25,0.453

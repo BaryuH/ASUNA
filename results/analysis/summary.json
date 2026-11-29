@@ -1,0 +1,174 @@
+{
+  "muc_ngau_nhien": {
+    "1-NN đúng tư thế": 0.085,
+    "Silhouette": 0.0,
+    "Top-1 cùng kênh, sai tư thế": 0.017
+  },
+  "chat_luong_embedding_goc": {
+    "Histogram HSV": {
+      "1-NN đúng tư thế": 0.033,
+      "Silhouette": -0.087,
+      "Top-1 cùng kênh, sai tư thế": 0.4
+    },
+    "DINOv2 Giant": {
+      "1-NN đúng tư thế": 0.233,
+      "Silhouette": -0.176,
+      "Top-1 cùng kênh, sai tư thế": 0.333
+    },
+    "PE-Core bigG": {
+      "1-NN đúng tư thế": 0.333,
+      "Silhouette": 0.029,
+      "Top-1 cùng kênh, sai tư thế": 0.4
+    }
+  },
+  "ma_tran_nham_lan_goc": {
+    "Histogram HSV": {
+      "dung_tu_the": 0.05,
+      "phan_nham_vao_cap_de_nham": 0.109
+    },
+    "DINOv2 Giant": {
+      "dung_tu_the": 0.187,
+      "phan_nham_vao_cap_de_nham": 0.266
+    },
+    "PE-Core bigG": {
+      "dung_tu_the": 0.337,
+      "phan_nham_vao_cap_de_nham": 0.327
+    }
+  },
+  "bo_phong_nen": [
+    {
+      "Phương pháp": "Histogram HSV",
+      "Phiên bản": "goc",
+      "Hit@5": 4,
+      "Precision@5": 0.1,
+      "MRR": 0.175,
+      "1-NN đúng tư thế": 0.033,
+      "Silhouette": -0.087,
+      "Top-1 cùng kênh, sai tư thế": 0.4,
+      "Đúng tư thế (ma trận)": 0.05
+    },
+    {
+      "Phương pháp": "Histogram HSV",
+      "Phiên bản": "cat_nguoi",
+      "Hit@5": 4,
+      "Precision@5": 0.14,
+      "MRR": 0.265,
+      "1-NN đúng tư thế": 0.1,
+      "Silhouette": -0.102,
+      "Top-1 cùng kênh, sai tư thế": 0.35,
+      "Đúng tư thế (ma trận)": 0.117
+    },
+    {
+      "Phương pháp": "Histogram HSV",
+      "Phiên bản": "chi_nguoi",
+      "Hit@5": 6,
+      "Precision@5": 0.12,
+      "MRR": 0.329,
+      "1-NN đúng tư thế": 0.05,
+      "Silhouette": -0.119,
+      "Top-1 cùng kênh, sai tư thế": 0.35,
+      "Đúng tư thế (ma trận)": 0.083
+    },
+    {
+      "Phương pháp": "DINOv2 Giant",
+      "Phiên bản": "goc",
+      "Hit@5": 7,
+      "Precision@5": 0.24,
+      "MRR": 0.465,
+      "1-NN đúng tư thế": 0.233,
+      "Silhouette": -0.176,
+      "Top-1 cùng kênh, sai tư thế": 0.333,
+      "Đúng tư thế (ma trận)": 0.187
+    },
+    {
+      "Phương pháp": "DINOv2 Giant",
+      "Phiên bản": "cat_nguoi",
+      "Hit@5": 9,
+      "Precision@5": 0.32,
+      "MRR": 0.555,
+      "1-NN đúng tư thế": 0.267,
+      "Silhouette": -0.14,
+      "Top-1 cùng kênh, sai tư thế": 0.3,
+      "Đúng tư thế (ma trận)": 0.23
+    },
+    {
+      "Phương pháp": "DINOv2 Giant",
+      "Phiên bản": "chi_nguoi",
+      "Hit@5": 10,
+      "Precision@5": 0.34,
+      "MRR": 0.678,
+      "1-NN đúng tư thế": 0.45,
+      "Silhouette": -0.012,
+      "Top-1 cùng kênh, sai tư thế": 0.167,
+      "Đúng tư thế (ma trận)": 0.367
+    },
+    {
+      "Phương pháp": "PE-Core bigG",
+      "Phiên bản": "goc",
+      "Hit@5": 10,
+      "Precision@5": 0.4,
+      "MRR": 0.633,
+      "1-NN đúng tư thế": 0.333,
+      "Silhouette": 0.029,
+      "Top-1 cùng kênh, sai tư thế": 0.4,
+      "Đúng tư thế (ma trận)": 0.337
+    },
+    {
+      "Phương pháp": "PE-Core bigG",
+      "Phiên bản": "cat_nguoi",
+      "Hit@5": 10,
+      "Precision@5": 0.44,
+      "MRR": 0.645,
+      "1-NN đúng tư thế": 0.417,
+      "Silhouette": 0.06,
+      "Top-1 cùng kênh, sai tư thế": 0.333,
+      "Đúng tư thế (ma trận)": 0.4
+    },
+    {
+      "Phương pháp": "PE-Core bigG",
+      "Phiên bản": "chi_nguoi",
+      "Hit@5": 10,
+      "Precision@5": 0.48,
+      "MRR": 0.783,
+      "1-NN đúng tư thế": 0.567,
+      "Silhouette": 0.096,
+      "Top-1 cùng kênh, sai tư thế": 0.25,
+      "Đúng tư thế (ma trận)": 0.453
+    }
+  ],
+  "do_ben_mrr": {
+    "Histogram HSV": {
+      "goc": 0.175,
+      "lat_trai_phai": 0.175,
+      "toi_50%": 0.304,
+      "anh_xam": 0.204,
+      "doi_mau_90°": 0.259,
+      "cat_giua_70%": 0.18,
+      "lam_mo": 0.178,
+      "jpeg_q10": 0.148,
+      "xoay_15°": 0.171
+    },
+    "DINOv2 Giant": {
+      "goc": 0.465,
+      "lat_trai_phai": 0.461,
+      "toi_50%": 0.481,
+      "anh_xam": 0.447,
+      "doi_mau_90°": 0.465,
+      "cat_giua_70%": 0.6,
+      "lam_mo": 0.482,
+      "jpeg_q10": 0.546,
+      "xoay_15°": 0.47
+    },
+    "PE-Core bigG": {
+      "goc": 0.633,
+      "lat_trai_phai": 0.583,
+      "toi_50%": 0.542,
+      "anh_xam": 0.583,
+      "doi_mau_90°": 0.612,
+      "cat_giua_70%": 0.642,
+      "lam_mo": 0.542,
+      "jpeg_q10": 0.575,
+      "xoay_15°": 0.512
+    }
+  }
+}
