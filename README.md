@@ -57,7 +57,7 @@ Luật đánh giá: chỉ tìm trong 50 ảnh kho, loại chính ảnh truy vấ
 2. **PE-Core đạt 10/10 nhưng vẫn bị bối cảnh đánh lừa.** Với 40% ảnh, ảnh giống nhất là ảnh **cùng kênh YouTube nhưng khác tư thế**. Ví dụ ở Q01 (Chiến binh I), cả ba phương pháp đều xếp P06_02 (Tấm ván, cùng studio) lên hạng 1. Notebook phân tích kiểm chứng điều này: khi bỏ phông nền, PE-Core tăng MRR từ 0.63 lên 0.78.
 3. **Lỗi còn lại là hình học tư thế, nằm ở các cặp song sinh.** Q07 (Cái cây) bị xếp nhầm với Núi tay giơ cao vì nửa trên cơ thể giống hệt, và bỏ phông nền không sửa được.
 4. **Pose sửa đúng loại lỗi đó.** Khung xương chỉ nhìn hình dáng cơ thể, nên Q07 lên hạng 1 đúng. Tỉ lệ nhầm Chiến binh I↔II và Cái cây↔Núi giảm từ 17–50% xuống 0%.
-5. **Ca hệ thống xử lý chưa tốt: Q03 (Rắn hổ mang).** Mọi phương pháp đều trả về ảnh Chó ngửa mặt. Hai tư thế chỉ khác ở việc đùi có chạm sàn và khuỷu tay hơi gập, nên trên ảnh 2D và cả khung xương 2D chúng gần như trùng nhau.
+5. **Ca hệ thống xử lý chưa tốt: Q03 (Rắn hổ mang).** DINOv2, PE-Core và Pose đều đưa ảnh Chó ngửa mặt vào top-5 (PE-Core có 3/5 ảnh như vậy, ảnh hạng 1 cũng sai). Hai tư thế chỉ khác ở việc đùi có chạm sàn và khuỷu tay hơi gập, nên trên ảnh 2D và cả khung xương 2D chúng gần như trùng nhau. Phân tích chi tiết ở [`results/nhan_xet_ca_that_bai.md`](results/nhan_xet_ca_that_bai.md).
 
 Phân tích đầy đủ (t-SNE, ma trận nhầm lẫn, "ảnh hút", bỏ phông nền, độ bền với 8 biến đổi ảnh): [`processing/analysis.ipynb`](processing/analysis.ipynb), hình và số liệu ở [`results/analysis/`](results/analysis/).
 
