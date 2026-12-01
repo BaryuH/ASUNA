@@ -61,7 +61,22 @@ Luật đánh giá: chỉ tìm trong 50 ảnh kho, loại chính ảnh truy vấ
 
 Phân tích đầy đủ (t-SNE, ma trận nhầm lẫn, "ảnh hút", bỏ phông nền, độ bền với 8 biến đổi ảnh): [`processing/analysis.ipynb`](processing/analysis.ipynb), hình và số liệu ở [`results/analysis/`](results/analysis/).
 
-**Kiểm tra trên ảnh ngoài** (812 ảnh từ hai bộ dữ liệu yoga trên Kaggle, chỉ dùng để đo, không đưa vào repo): PE-Core đúng tư thế ở top-1 với 65% ảnh, và 78% khi bỏ phông nền. Lỗi chính vẫn là các cặp song sinh: ở bộ dữ liệu 47 tư thế, Chiến binh I chỉ đúng 6% (đa số bị trả về Chiến binh II), Chó ngửa mặt chỉ đúng 22%.
+### Kiểm tra trên ảnh ngoài
+
+Để chắc kết quả không chỉ đúng trên 60 frame video "sạch", nhóm lấy thêm 814 ảnh (đã khử trùng) thuộc đúng 10 tư thế trong kho, từ hai bộ dữ liệu yoga trên Kaggle. Đây là ảnh chụp, ảnh minh họa, nhiều góc và nhiều phông nền. Mỗi ảnh làm một truy vấn, tìm trong 50 ảnh kho. Hai bộ không ghi giấy phép nên repo chỉ lưu số liệu, không lưu ảnh.
+
+| Phương pháp | Top-1 đúng tư thế | Hit@5 | MRR |
+|---|---|---|---|
+| PE-Core bigG | 64,6% | 95,7% | 0.778 |
+| Pose (MediaPipe) | 81,7% | 92,0% | 0.853 |
+| **PE-Core + Pose (RRF)** | **86,2%** | **95,8%** | **0.910** |
+
+- Gộp hai cách cho kết quả tốt nhất: PE-Core giỏi nhận ra "đây là cảnh yoga gì", còn Pose giỏi phân biệt hình dáng cơ thể.
+- Cải thiện lớn nhất nằm đúng ở các cặp song sinh: Chiến binh I tăng từ 6% lên 78% (PE-Core trả về Chiến binh II ở 69% số ảnh), Chó ngửa mặt từ 22% lên 93%, Em bé từ 25% lên 85%.
+- Lớp "plank" của bộ niharika có khoảng 30 ảnh thực ra là Tấm ván nghiêng (side plank, một tư thế khác). Pose xếp các ảnh này gần Tam giác, nên đó là lỗi nhãn của bộ dữ liệu, không phải lỗi của Pose. Nhóm vẫn giữ nguyên các ảnh này trong số liệu.
+- Pose không tìm thấy người ở 14/894 ảnh. Các ảnh này được tính là sai, và khi gộp thì dùng thứ hạng của PE-Core.
+
+Chi tiết theo từng lớp: [`results/external/results.md`](results/external/results.md). Cách chạy lại: [`processing/evaluate_external.py`](processing/evaluate_external.py).
 
 ## 4. Cấu trúc repo
 
@@ -109,6 +124,7 @@ python processing/encode_images.py --model dinov2
 ```bash
 python processing/evaluate.py --vis       # Histogram, DINOv2, PE-Core -> results/
 python processing/evaluate_pose.py --vis  # Pose và các cách gộp -> results/pose/
+# Kiểm tra trên ảnh ngoài: xem các bước trong processing/evaluate_external.py -> results/external/
 ```
 
 Hình minh họa top-5 nằm ở `results/vis/`. Thư mục này có ảnh người thật nên không lên GitHub.
@@ -139,7 +155,7 @@ npm run dev        # http://localhost:3000
 - **Rắn hổ mang ↔ Chó ngửa mặt** vẫn nhầm với mọi phương pháp. Cần thông tin 3D hoặc chi tiết tiếp xúc với sàn.
 - **Pose 2D phụ thuộc góc quay.** Ví dụ P09_01 (Tam giác, quay chính diện) bị tách khung xương thành một đường thẳng. Hướng phát triển: embedding pose bất biến góc nhìn (Pr-VIPE) hoặc khung xương 3D (SAM 3D Body).
 - **Ảnh có tư thế ngoài 10 tư thế trong kho** vẫn luôn nhận về tư thế gần nhất, và chưa đặt được ngưỡng "không tìm thấy" đáng tin (AUC 0.72–0.81).
-- Kho nhỏ (50 ảnh), nên con số trên 10 truy vấn dao động nhiều. Vì vậy nhóm báo cáo thêm kết quả trên 60 ảnh và 812 ảnh ngoài.
+- Kho nhỏ (50 ảnh), nên con số trên 10 truy vấn dao động nhiều. Vì vậy nhóm báo cáo thêm kết quả trên 60 ảnh và 814 ảnh ngoài.
 
 ## 7. Nguồn dữ liệu và giấy phép
 
