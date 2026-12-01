@@ -7,3 +7,4 @@ numpy
 tqdm
 hydra-core
 omegaconf
+mediapipe  # chi can cho encode_pose.py (chay CPU, Python 3.9-3.14)

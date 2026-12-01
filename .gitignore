@@ -27,6 +27,7 @@ dist/
 /data/clips/
 /data/audio/
 /data/checks/
+/data/models/
 /results/vis/
 
 # Editor and OS files
