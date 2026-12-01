@@ -10,7 +10,7 @@ import os
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
 from .encoder import ImageEncoder
@@ -131,7 +131,9 @@ def search_image(file: UploadFile = File(...), model: Model = Form("pe-core"), t
         raise HTTPException(status_code=413, detail="Image exceeds 10 MiB")
     try:
         with Image.open(BytesIO(data)) as image:
-            image = image.convert("RGB")
+            # Phone photos store pixels sideways plus an EXIF orientation tag; apply it
+            # so models see the person upright (browsers already display it upright).
+            image = ImageOps.exif_transpose(image).convert("RGB")
     except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError) as exc:
         raise HTTPException(status_code=400, detail="Invalid image") from exc
     with _lock:
