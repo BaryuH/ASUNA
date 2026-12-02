@@ -20,7 +20,7 @@ from torchvision import transforms
 from tqdm import tqdm
 
 ROOT = Path(__file__).resolve().parent.parent
-IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".gif"}
 
 
 class ImageDataset(Dataset):
